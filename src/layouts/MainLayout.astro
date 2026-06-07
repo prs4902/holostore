@@ -1,0 +1,147 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { CartBadge } from '../components/ui/CartBadge';
+import { CartDrawer } from '../components/ui/CartDrawer';
+import { LogoutButton } from '../components/ui/LogoutButton';
+import { ProfileDropdown } from '../components/ui/ProfileDropdown';
+import { FooterLegal } from '../components/ui/FooterLegal';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
+import { Toaster } from '../components/ui/Toaster';
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+const pathname = Astro.url.pathname;
+const user = Astro.locals.user;
+
+const navLinks = [
+  { name: 'Mens', href: '/category/mens' },
+  { name: 'Womens', href: '/category/womens' },
+  { name: 'Accessories', href: '/category/accessories' },
+  { name: 'Collections', href: '/collections/all' },
+];
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content="Premium Holo-Store" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<script is:inline>
+			(function() {
+				function applyTheme() {
+					const saved = localStorage.getItem('theme');
+					const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+					const isDark = saved ? saved === 'dark' : prefersDark;
+					document.documentElement.classList.toggle('dark', isDark);
+				}
+				applyTheme();
+				document.addEventListener('astro:after-swap', applyTheme);
+			})();
+		</script>
+		<ClientRouter />
+	</head>
+	<body class="min-h-screen">
+    <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-[var(--glass-border)]">
+      <nav class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <a href="/" class="text-2xl font-bold holographic-text tracking-tighter">
+          HOLO<span class="dark:text-white text-slate-800">STORE</span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+          {navLinks.map((link) => (
+            <a
+              href={link.href}
+              class={`transition-colors dark:hover:text-white hover:text-slate-900 ${pathname === link.href ? 'text-holographic-cyan' : 'dark:text-slate-400 text-slate-500'}`}
+            >
+              {link.name}
+            </a>
+          ))}
+        </div>
+
+        <div class="flex items-center gap-3">
+          <ThemeToggle client:load />
+          <CartBadge client:load />
+          {user ? (
+            <div class="hidden md:block">
+              <ProfileDropdown client:load email={user.email} role={user.role} />
+            </div>
+          ) : (
+            <a href="/login" class="text-sm font-medium text-holographic-cyan dark:hover:text-white hover:text-indigo-700 transition-colors hidden md:block">
+              Sign In
+            </a>
+          )}
+
+          {/* Mobile menu button */}
+          <button id="mobile-menu-btn" class="md:hidden dark:text-slate-300 text-slate-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile menu drawer */}
+      <div id="mobile-menu" class="hidden md:hidden border-t border-[var(--glass-border)] bg-[var(--mobile-bg)] backdrop-blur-xl">
+        <div class="px-6 py-4 flex flex-col gap-3">
+          {navLinks.map((link) => (
+            <a
+              href={link.href}
+              class={`py-2 text-sm font-medium transition-colors ${pathname === link.href ? 'text-holographic-cyan' : 'dark:text-slate-400 text-slate-500'}`}
+            >
+              {link.name}
+            </a>
+          ))}
+          <div class="border-t border-[var(--glass-border)] pt-3 mt-1">
+            {user ? (
+              <>
+                <a href="/profile" class="flex items-center gap-2 py-2 text-sm dark:text-slate-400 text-slate-500 dark:hover:text-white hover:text-slate-900 transition-colors">
+                  <div class="w-6 h-6 rounded-md bg-gradient-to-br from-holographic-purple to-holographic-cyan flex items-center justify-center text-[10px] font-bold text-white">
+                    {user.email.charAt(0).toUpperCase()}
+                  </div>
+                  Profile
+                </a>
+                <div class="py-2">
+                  <LogoutButton client:load />
+                </div>
+              </>
+            ) : (
+              <a href="/login" class="py-2 text-sm font-medium text-holographic-cyan">Sign In</a>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <CartDrawer client:load />
+    <Toaster client:load />
+
+    <main class="pt-24 pb-12">
+      <slot />
+    </main>
+
+    <footer class="border-t border-[var(--glass-border)] py-12 px-6">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+        <div class="text-xl font-bold dark:text-white/50 text-slate-300">HOLOSTORE</div>
+        <FooterLegal client:load />
+        <p class="text-xs dark:text-slate-600 text-slate-400">&copy; 2026 HoloStore. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      btn?.addEventListener('click', () => menu?.classList.toggle('hidden'));
+    </script>
+	</body>
+</html>

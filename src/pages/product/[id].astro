@@ -1,0 +1,77 @@
+---
+export const prerender = false;
+
+import MainLayout from '../../layouts/MainLayout.astro';
+import { getProductById } from '../../db/queries';
+import { ProductDetail } from '../../components/ui/ProductDetail';
+import { AddToCartButton } from '../../components/ui/AddToCartButton';
+
+const id = Number(Astro.params.id);
+
+if (isNaN(id)) {
+  return new Response(null, { status: 404 });
+}
+
+const product = await getProductById(id);
+
+if (!product) {
+  return new Response(null, { status: 404 });
+}
+
+const categoryLabel = product.category.charAt(0).toUpperCase() + product.category.slice(1);
+---
+
+<MainLayout title={`${product.title} | HoloStore`}>
+  <section class="max-w-7xl mx-auto px-6 py-12">
+    {/* Breadcrumbs */}
+    <nav class="mb-8 flex items-center gap-2 text-sm">
+      <a href="/" class="text-slate-500 dark:hover:text-white hover:text-slate-900 transition-colors">Home</a>
+      <span class="dark:text-slate-700 text-slate-300">/</span>
+      <a href={`/category/${product.category}`} class="text-slate-500 dark:hover:text-white hover:text-slate-900 transition-colors">{categoryLabel}</a>
+      <span class="dark:text-slate-700 text-slate-300">/</span>
+      <span class="dark:text-slate-300 text-slate-700">{product.title}</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+      {/* Left — Image */}
+      <div class="glass-card overflow-hidden rounded-3xl">
+        {product.imageUrl ? (
+          <img
+            src={product.imageUrl}
+            alt={product.title}
+            class="w-full aspect-square object-cover"
+            transition:name={`product-image-${product.id}`}
+          />
+        ) : (
+          <div class="w-full aspect-square flex items-center justify-center dark:bg-slate-900/50 bg-slate-100">
+            <span class="text-8xl font-black dark:text-slate-800 text-slate-200">{product.title[0]}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Right — Details + Add to Cart */}
+      <div class="flex flex-col">
+        <div class="backdrop-blur-2xl bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-3xl p-8 lg:p-10 flex-1">
+          <ProductDetail
+            client:load
+            title={product.title}
+            description={product.description}
+            category={product.category}
+            price={String(product.price)}
+            stock={product.stock}
+          />
+
+          <div class="mt-8">
+            <AddToCartButton
+              client:load
+              id={String(product.id)}
+              title={product.title}
+              price={Number(product.price)}
+              image={product.imageUrl ?? undefined}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</MainLayout>

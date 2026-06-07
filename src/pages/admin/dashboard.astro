@@ -1,0 +1,104 @@
+---
+export const prerender = false;
+
+import MainLayout from '../../layouts/MainLayout.astro';
+import { db } from '../../db';
+import { products, users } from '../../db/schema';
+import { count } from 'drizzle-orm';
+import { DeleteProductButton } from '../../components/ui/DeleteProductButton';
+import { DeleteProductDialog } from '../../components/ui/DeleteProductDialog';
+
+const [productCount] = await db.select({ count: count() }).from(products);
+const [userCount] = await db.select({ count: count() }).from(users);
+const allProducts = await db.select().from(products);
+
+const user = Astro.locals.user;
+---
+
+<MainLayout title="Admin Dashboard | HoloStore">
+  <section class="max-w-7xl mx-auto px-6 py-12">
+    <div class="mb-12">
+      <h1 class="text-4xl md:text-5xl font-black holographic-text uppercase tracking-tighter mb-2">
+        Admin Dashboard
+      </h1>
+      <p class="dark:text-slate-400 text-slate-500">Welcome back, <span class="text-holographic-cyan">{user?.email}</span></p>
+    </div>
+
+    <div class="mb-8">
+      <a
+        href="/admin/add-product"
+        class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-holographic-purple to-holographic-cyan text-white hover:shadow-lg hover:shadow-holographic-cyan/20 transition-all"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+        Add Product
+      </a>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <div class="glass-card p-8">
+        <p class="text-sm text-slate-500 uppercase tracking-wider mb-2">Total Products</p>
+        <p class="text-4xl font-black dark:text-white text-slate-900">{productCount.count}</p>
+      </div>
+      <div class="glass-card p-8">
+        <p class="text-sm text-slate-500 uppercase tracking-wider mb-2">Registered Users</p>
+        <p class="text-4xl font-black dark:text-white text-slate-900">{userCount.count}</p>
+      </div>
+      <div class="glass-card p-8">
+        <p class="text-sm text-slate-500 uppercase tracking-wider mb-2">Your Role</p>
+        <p class="text-4xl font-black text-holographic-cyan uppercase">{user?.role}</p>
+      </div>
+    </div>
+
+    <!-- Product Table -->
+    <div class="glass-card overflow-hidden">
+      <div class="p-6 border-b border-[var(--glass-border)]">
+        <h2 class="text-xl font-bold dark:text-white text-slate-900">Product Inventory</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-slate-500 uppercase tracking-wider text-xs border-b border-[var(--glass-border)]">
+              <th class="px-6 py-4">ID</th>
+              <th class="px-6 py-4">Title</th>
+              <th class="px-6 py-4">Category</th>
+              <th class="px-6 py-4">Price</th>
+              <th class="px-6 py-4">Stock</th>
+              <th class="px-6 py-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allProducts.map((p) => (
+              <tr class="border-b border-[var(--glass-border)] hover:bg-[var(--glass-hover-bg)] transition-colors">
+                <td class="px-6 py-4 dark:text-slate-400 text-slate-500">{p.id}</td>
+                <td class="px-6 py-4 dark:text-white text-slate-900 font-medium">{p.title}</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 rounded-lg bg-holographic-cyan/10 text-holographic-cyan text-xs font-semibold uppercase">
+                    {p.category}
+                  </span>
+                </td>
+                <td class="px-6 py-4 dark:text-white text-slate-900">${Number(p.price).toFixed(2)}</td>
+                <td class="px-6 py-4 dark:text-slate-400 text-slate-500">{p.stock}</td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-2">
+                    <a
+                      href={`/admin/edit-product/${p.id}`}
+                      class="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[var(--surface)] border border-[var(--glass-border)] dark:text-slate-300 text-slate-600 hover:bg-[var(--glass-hover-bg)] dark:hover:text-white hover:text-slate-900 transition-all"
+                      aria-label={`Edit ${p.title}`}
+                      title={`Edit ${p.title}`}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                    </a>
+                    <DeleteProductButton client:load id={p.id} title={p.title} category={p.category} imageUrl={p.imageUrl} />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <DeleteProductDialog client:load />
+</MainLayout>

@@ -1,0 +1,87 @@
+---
+export const prerender = false;
+
+import MainLayout from '../layouts/MainLayout.astro';
+import { ProductCard } from '../components/ui/ProductCard';
+import BentoGrid from '../components/ui/BentoGrid.astro';
+import { getFeaturedProducts } from '../lib/products';
+
+const featuredProducts = await getFeaturedProducts(6);
+---
+
+<MainLayout title="HoloStore | Premium E-commerce">
+	<section class="max-w-7xl mx-auto px-6 py-12">
+    <div class="mb-16 text-center">
+      <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tighter uppercase leading-[0.8]">
+        Future of <br/>
+        <span class="holographic-text">Style</span>
+      </h1>
+      <p class="dark:text-slate-400 text-slate-500 max-w-xl mx-auto text-lg">
+        Premium e-commerce experience powered by Astro 6.x.
+        Glassmorphism, Bento grids, and high-performance SSR.
+      </p>
+    </div>
+
+    <BentoGrid>
+      {/* Big Feature Item */}
+      <div class="md:col-span-2 md:row-span-2">
+        <ProductCard
+          client:visible
+          id={String(featuredProducts[0]?.id ?? '1')}
+          title={featuredProducts[0]?.title ?? 'Cyber Jacket'}
+          price={Number(featuredProducts[0]?.price ?? 299)}
+          category={featuredProducts[0]?.category ?? 'mens'}
+          image={featuredProducts[0]?.imageUrl ?? undefined}
+          stock={featuredProducts[0]?.stock}
+        />
+      </div>
+
+      {/* Other Items */}
+      <div class="md:col-span-2 md:row-span-1">
+        <div class="glass-card h-full p-8 flex flex-col justify-center bg-indigo-500/10 border-indigo-500/20">
+          <h2 class="text-3xl font-bold mb-4 tracking-tight dark:text-white text-slate-900">New Collection</h2>
+          <p class="dark:text-slate-400 text-slate-500 mb-6">Explore the latest holographic apparel designed for the digital age.</p>
+          <a href="/collections/all" class="inline-flex items-center text-indigo-400 font-bold hover:gap-2 transition-all">
+            Shop All Collections <span class="ml-2">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-1 md:row-span-1">
+        <ProductCard
+          client:visible
+          id={String(featuredProducts[1]?.id ?? '2')}
+          title={featuredProducts[1]?.title ?? 'Fusion Sneakers'}
+          price={Number(featuredProducts[1]?.price ?? 189)}
+          category={featuredProducts[1]?.category ?? 'mens'}
+          image={featuredProducts[1]?.imageUrl ?? undefined}
+          stock={featuredProducts[1]?.stock}
+        />
+      </div>
+
+      <div class="md:col-span-1 md:row-span-1">
+        <div class="glass-card h-full flex flex-col items-center justify-center p-6 text-center dark:text-white/40 text-slate-400">
+           <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-sm font-medium">Coming Soon</span>
+        </div>
+      </div>
+    </BentoGrid>
+
+    <div class="mt-24 grid grid-cols-1 md:grid-cols-3 gap-12 border-t border-[var(--glass-border)] pt-12">
+      <div>
+        <h4 class="dark:text-white text-slate-900 font-bold mb-4">Fast Shipping</h4>
+        <p class="text-slate-500 text-sm">Global delivery within 48 hours for all premium members.</p>
+      </div>
+      <div>
+        <h4 class="dark:text-white text-slate-900 font-bold mb-4">Secure Checkout</h4>
+        <p class="text-slate-500 text-sm">Military grade encryption for all your transactions.</p>
+      </div>
+      <div>
+        <h4 class="dark:text-white text-slate-900 font-bold mb-4">Eco-Friendly</h4>
+        <p class="text-slate-500 text-sm">100% sustainable materials and carbon-neutral shipping.</p>
+      </div>
+    </div>
+	</section>
+</MainLayout>
